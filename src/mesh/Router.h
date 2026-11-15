@@ -11,6 +11,8 @@
 #include "concurrency/OSThread.h"
 #include <memory>
 
+enum DecodeState : int;
+
 inline bool isCoordinatePortnum(meshtastic_PortNum portnum)
 {
     return portnum == meshtastic_PortNum_POSITION_APP || portnum == meshtastic_PortNum_WAYPOINT_APP ||
@@ -252,6 +254,15 @@ class Router : protected concurrency::OSThread, protected PacketHistory
     /** Answer an undecodable want_ack packet addressed to us with err, once per (from, id). */
     void nakUndecodable(const meshtastic_MeshPacket *p, meshtastic_Routing_Error err);
 
+#if !MESHTASTIC_EXCLUDE_MQTT
+    /**
+     * Publish a received packet to MQTT using the same receive-side publish rules as dispatchReceived().
+     * Takes ownership of pEncrypted when provided (and always releases it before returning).
+     */
+    void publishReceivedToMqtt(const meshtastic_MeshPacket *p, DecodeState decodedState,
+                               meshtastic_MeshPacket *pEncrypted = nullptr);
+#endif
+
   private:
     /**
      * Called from loop()
@@ -359,7 +370,7 @@ class Router : protected concurrency::OSThread, protected PacketHistory
 #endif
 };
 
-enum DecodeState { DECODE_SUCCESS, DECODE_FAILURE, DECODE_OPAQUE, DECODE_FATAL, DECODE_POLICY_REJECT };
+enum DecodeState : int { DECODE_SUCCESS, DECODE_FAILURE, DECODE_OPAQUE, DECODE_FATAL, DECODE_POLICY_REJECT };
 enum class RoutingAuthVerdict { ACCEPT, OPAQUE_RELAY_ONLY, REJECT, NAK_UNKNOWN_PUBKEY, NAK_NO_CHANNEL };
 
 /** FIXME - move this into a mesh packet class
