@@ -33,5 +33,11 @@
       { "platform": "esp32s3", "pio_env": "heltec-wireless-tracker-v2" },
       { "platform": "esp32s3", "pio_env": "meshnology_w12" }
     ]
+  },
+  {
+    "branch": "jckf/x1-dcdc",
+    "suffix": "jxd",
+    "description": "Seeed SenseCAP Mesh-Tracker-X1 with the LR2021 on its DC-DC regulator instead of the LDO",
+    "targets": [{ "platform": "nrf52840", "pio_env": "seeed_mesh_tracker_X1" }]
   }
 ]

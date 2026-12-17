@@ -10,6 +10,7 @@ Unofficial: not made or supported by the Meshtastic project, so do not report pr
 | --- | --- | --- | --- |
 | [`jckf/powerlimit`](https://github.com/Jckf/mt-firmware/tree/jckf/powerlimit) | `-jpl` | `EU_868`, `EU_866` and `EU_N_868` power limit raised from 27 to 30 dBm | T-Beam 1W, RAK3401 + RAK13302, WisMesh Repeater Mini HP, Heltec V4, V4 R8, Mesh Node T096, Wireless Tracker V2, Mesh Tower V2, Meshnology W12 |
 | [`jckf/mqtt-duplicates`](https://github.com/Jckf/mt-firmware/tree/jckf/mqtt-duplicates) | `-jmd` | MQTT uplink of every heard copy of a packet, not just the first | meshtasticd (Linux amd64, arm64, armv7), T-Beam 1W, Heltec V4, V4 R8, Wireless Tracker V2, Meshnology W12 |
+| [`jckf/x1-dcdc`](https://github.com/Jckf/mt-firmware/tree/jckf/x1-dcdc) | `-jxd` | LR2021 radio on its DC-DC regulator instead of the LDO | Seeed SenseCAP Mesh-Tracker-X1 |
 
 ### `jckf/powerlimit`
 
@@ -36,6 +37,12 @@ sudo sh meshtasticd-custom.sh install jmd
 
 See [Installing a custom meshtasticd](docs/meshtasticd.md) for what that does, updates and uninstalling.
 
+### `jckf/x1-dcdc`
+
+Upstream builds the Seeed SenseCAP Mesh-Tracker-X1 with `LR2021_REGULATOR_LDO`, which keeps the LR2021 radio on its LDO because the DC-DC (SIMO) inductor on LXA/LXB is not confirmed to be fitted. This build drops that define, so the radio runs on its DC-DC regulator, which draws less current. The log line `LR20x0 regulator: DC-DC` at boot confirms the mode.
+
+If the inductor is not fitted on your unit, the radio may not work on this build; flash a stock release to go back.
+
 ## Downloads
 
 Each patch set has a release that every new build replaces. The links below never change:
@@ -44,6 +51,7 @@ Each patch set has a release that every new build replaces. The links below neve
 | --- | --- |
 | `jckf/powerlimit` | [jpl-latest](https://github.com/Jckf/mt-firmware/releases/tag/jpl-latest) |
 | `jckf/mqtt-duplicates` | [jmd-latest](https://github.com/Jckf/mt-firmware/releases/tag/jmd-latest) |
+| `jckf/x1-dcdc` | [jxd-latest](https://github.com/Jckf/mt-firmware/releases/tag/jxd-latest) |
 
 Direct links per board follow the pattern `https://github.com/Jckf/mt-firmware/releases/download/<suffix>-latest/firmware-<pio_env>-<suffix>.zip`, e.g. [firmware-t-beam-1w-jpl.zip](https://github.com/Jckf/mt-firmware/releases/download/jpl-latest/firmware-t-beam-1w-jpl.zip). Flash it like any other Meshtastic release. meshtasticd builds are the bare binary: `https://github.com/Jckf/mt-firmware/releases/download/<suffix>-latest/meshtasticd-<arch>-<suffix>`. The firmware reports the upstream version with the patch branch's commit hash, e.g. `2.8.3.949efa6`, and `firmware_edition` `DIY_EDITION`.
 
