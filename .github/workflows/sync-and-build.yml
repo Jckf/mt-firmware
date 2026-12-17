@@ -186,15 +186,20 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     strategy:
       fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.sync.outputs.releases) }}
     steps:
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: firmware-*.${{ matrix.short }}-${{ matrix.suffix }}
-          path: dist
+      # Not actions/download-artifact: it unpacks a lone artifact straight into dist/, without its folder,
+      # which breaks single-target branches.
+      - name: Download artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHORT: ${{ matrix.short }}
+          SUFFIX: ${{ matrix.suffix }}
+        run: gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -p "firmware-*.$SHORT-$SUFFIX" -D dist
 
       - name: Package and publish
         env:
