@@ -41,7 +41,7 @@ See [Installing a custom meshtasticd](docs/meshtasticd.md) for what that does, u
 
 Upstream builds the Seeed SenseCAP Mesh-Tracker-X1 with `LR2021_REGULATOR_LDO`, which keeps the LR2021 radio on its LDO because the DC-DC (SIMO) inductor on LXA/LXB is not confirmed to be fitted. This build drops that define, so the radio runs on its DC-DC regulator, which draws less current. The log line `LR20x0 regulator: DC-DC` at boot confirms the mode.
 
-If the inductor is not fitted on your unit, the radio may not work on this build; flash a stock release to go back.
+Confirmed on one unit: the regulator switch is accepted and the radio transmits and receives. Other hardware revisions are untested; if the inductor is not fitted on yours, the radio may not work on this build, and flashing a stock release goes back.
 
 ## Downloads
 
