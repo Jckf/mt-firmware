@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Usage: sync.sh <builds.json> <firmware checkout>
 #
-# Rebases every patch branch in builds.json onto upstream and force-pushes the ones that moved.
+# Rebases every patch branch in builds.json onto upstream and force-pushes the ones that moved. A branch is
+# built when its head is not the commit its <suffix>-latest release was built from, so a failed build or a
+# push to the branch is picked up by the next run.
 # The fork's own develop is never pushed: that would start upstream's full CI matrix in the fork. Writes to $GITHUB_OUTPUT:
 #   builds   - matrix entries {branch, suffix, sha, platform, pio_env, arch, name} for branches to build;
 #              name is the pio_env, or meshtasticd-<arch> for portduino targets
@@ -34,14 +36,12 @@ while read -r entry <&3; do
   git fetch --no-tags origin "$branch"
   git checkout -q -B work FETCH_HEAD
   before=$(git rev-parse HEAD)
-  changed=false
   ok=true
 
   if git merge-base --is-ancestor "$base" HEAD; then
     echo "$branch is already on top of $base"
   elif git rebase "$base"; then
     git push --force-with-lease="$branch:$before" origin "HEAD:refs/heads/$branch"
-    changed=true
   else
     git rebase --abort
     ok=false
@@ -57,8 +57,9 @@ while read -r entry <&3; do
   fi
   echo "::endgroup::"
 
-  if [[ "$ok" == true && ("$changed" == true || "${FORCE_BUILD:-false}" == true) ]]; then
-    sha=$(git rev-parse HEAD)
+  sha=$(git rev-parse HEAD)
+  released=$(git ls-remote origin "refs/tags/$(jq -r .suffix <<<"$entry")-latest" | cut -f1)
+  if [[ "$ok" == true && ("$sha" != "$released" || "${FORCE_BUILD:-false}" == true) ]]; then
     # Same abbreviation as bin/readprops.py, so the release job can find the artifacts by version.
     short=$(git rev-parse --short=7 HEAD)
     builds=$(jq -c --argjson e "$entry" --arg sha "$sha" \

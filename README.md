@@ -73,6 +73,6 @@ Direct links per board follow the pattern `https://github.com/Jckf/mt-firmware/r
 2. Add an entry to `builds.json`: branch, version suffix, description and `{platform, pio_env}` targets. For meshtasticd use `{"platform": "portduino", "pio_env": "native-tft", "arch": "amd64" | "arm64" | "armv7"}`; armv7 builds under QEMU and takes a few hours.
 3. Push `builds.json`. That triggers a full build and creates the `<suffix>-latest` release; after that the branch is rebased and rebuilt whenever upstream moves.
 
-After pushing new commits to a patch branch, run [Sync and build](https://github.com/Jckf/mt-firmware/actions/workflows/sync-and-build.yml) by hand with that branch and *Build even if upstream has not moved* ticked. The nightly run only builds branches that upstream moved.
+The nightly run builds every branch whose head is not the commit its release was built from: upstream moved, new commits were pushed, or the last build failed. To build sooner, run [Sync and build](https://github.com/Jckf/mt-firmware/actions/workflows/sync-and-build.yml) by hand with that branch.
 
 If a patch set stops rebasing cleanly, the run fails (and opens an issue if issues are enabled). Rebase the branch by hand and push it.
